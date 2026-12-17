@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { API_URL } from '../../lib/api';
 
 export default function Cadastro() {
   const router = useRouter();
@@ -46,12 +47,11 @@ export default function Cadastro() {
     }
 
     try {
-      const response = await fetch('https://api-ic-mutt.onrender.com/api/users', {
+      const response = await fetch(`${API_URL}/api/users`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include', // Mantém consistência para recebimento de cookies se aplicável
         body: JSON.stringify({
           nomeCompleto: formData.nomeCompleto,
           emailInstitucional: formData.emailInstitucional,
@@ -64,13 +64,13 @@ export default function Cadastro() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Erro ao cadastrar usuário.');
+        throw new Error(data.message || data.error || 'Erro ao cadastrar usuário.');
       }
 
       setMensagem('Cadastro realizado com sucesso! Verifique seu email. Redirecionando...');
 
       setTimeout(() => {
-        router.push('/');
+        router.push('/login');
       }, 3000);
 
       setFormData({
@@ -90,7 +90,8 @@ export default function Cadastro() {
   }
 
   return (
-    <div className="min-vh-100 d-flex align-items-center justify-content-center bg-light px-3 py-5">
+    <div className="cadastro-page">
+      <main className="cadastro-left bg-light">
       <div className="card border-0 shadow-sm rounded-4 p-4 p-sm-5" style={{ maxWidth: '560px', width: '100%' }}>
         
         {/* CABEÇALHO */}
@@ -258,13 +259,61 @@ export default function Cadastro() {
 
           <p className="text-center small text-muted mb-0">
             Já possui uma conta?{' '}
-            <Link href="/" className="text-decoration-none fw-semibold text-primary">
+            <Link href="/login" className="text-decoration-none fw-semibold text-primary">
               Faça login
             </Link>
           </p>
 
         </form>
       </div>
+      </main>
+
+      <aside className="cadastro-right" aria-labelledby="instrucoes-cadastro">
+        <div className="circle-bg" aria-hidden="true"></div>
+        <div className="steps-box">
+          <h2 id="instrucoes-cadastro">Como criar sua conta</h2>
+          <ol className="list-unstyled mb-0">
+            <li className="step-item">
+              <span className="step-number" aria-hidden="true">1</span>
+              <div>
+                <h3>Preencha seus dados</h3>
+                <p>Informe nome completo, e-mail institucional, instituição e laboratório.</p>
+              </div>
+            </li>
+            <li className="step-item">
+              <span className="step-number" aria-hidden="true">2</span>
+              <div>
+                <h3>Crie sua senha</h3>
+                <p>Digite a mesma senha nos dois campos. Use o ícone de olho para conferir.</p>
+              </div>
+            </li>
+            <li className="step-item">
+              <span className="step-number" aria-hidden="true">3</span>
+              <div>
+                <h3>Verifique seu e-mail</h3>
+                <p>Abra o link de confirmação em até 5 minutos. Olhe também o spam.</p>
+              </div>
+            </li>
+            <li className="step-item">
+              <span className="step-number" aria-hidden="true">4</span>
+              <div>
+                <h3>Acesse a plataforma</h3>
+                <p>Entre com o e-mail e a senha que você cadastrou.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div className="include-card">
+            <h3>Com a conta, você pode</h3>
+            <ul>
+              <li>Gerar chaves de experimento</li>
+              <li>Filtrar por modelo, dataset e dispositivo</li>
+              <li>Visualizar gráficos comparativos</li>
+              <li>Baixar os dados e os gráficos</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

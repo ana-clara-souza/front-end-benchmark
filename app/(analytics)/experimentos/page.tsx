@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '../../../components/Navbar';
+import { API_URL, cabecalhosAuth } from '../../../lib/api';
 
 interface Experiment {
   _id: string;
@@ -31,27 +32,24 @@ export default function ExperimentosPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [newKey, setNewKey] = useState<string | null>(null);
 
-  // Busca lista de experimentos ativos e arquivados simultaneamente usando cookies HttpOnly
+  // Busca lista de experimentos ativos e arquivados simultaneamente, com o token de acesso
   const fetchExperimentos = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     const requestOptions: RequestInit = {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Envia o cookie HttpOnly de sessão
+      headers: cabecalhosAuth(),
     };
 
     try {
       const [resAtivos, resArquivados] = await Promise.all([
-        fetch('https://api-ic-mutt.onrender.com/api/experimentos/info', requestOptions),
-        fetch('https://api-ic-mutt.onrender.com/api/experimentos/arquivados', requestOptions),
+        fetch(`${API_URL}/api/experimentos/info`, requestOptions),
+        fetch(`${API_URL}/api/experimentos/arquivados`, requestOptions),
       ]);
 
       if (resAtivos.status === 401 || resArquivados.status === 401) {
-        router.push('/');
+        router.push('/login');
         return;
       }
 
@@ -62,14 +60,10 @@ export default function ExperimentosPage() {
       const dataAtivos = await resAtivos.json();
       const dataArquivados = await resArquivados.json();
 
-      console.log('📦 Retorno bruto da API (/experimentos/info):', dataAtivos);
-      console.log('📦 Retorno bruto da API (/experimentos/arquivados):', dataArquivados);
 
       const listaAtivosFormatada = Array.isArray(dataAtivos) ? dataAtivos : dataAtivos.experimentos || [];
       const listaArquivadosFormatada = Array.isArray(dataArquivados) ? dataArquivados : dataArquivados.experimentos || [];
 
-      console.log('📋 Lista de experimentos ATIVOS processada:', listaAtivosFormatada);
-      console.log('📋 Lista de experimentos ARQUIVADOS processada:', listaArquivadosFormatada);
 
       setExperimentosAtivos(listaAtivosFormatada);
       setExperimentosArquivados(listaArquivadosFormatada);
@@ -130,17 +124,14 @@ export default function ExperimentosPage() {
     setNewKey(null);
 
     try {
-      const response = await fetch('https://api-ic-mutt.onrender.com/api/experimentos/chaves', {
+      const response = await fetch(`${API_URL}/api/experimentos/chaves`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include', // Envia o cookie de autenticação
+        headers: cabecalhosAuth(),
         body: JSON.stringify({ nome }),
       });
 
       if (response.status === 401) {
-        router.push('/');
+        router.push('/login');
         return;
       }
 
@@ -149,7 +140,6 @@ export default function ExperimentosPage() {
       }
 
       const data: { message: string; id: string; createdAt: string } = await response.json();
-      console.log('🔑 Resposta da criação de novo experimento:', data);
 
       setSuccessMessage(data.message || 'Experimento criado com sucesso!');
       setNewKey(data.id);
@@ -321,7 +311,7 @@ export default function ExperimentosPage() {
             ) : experimentosFiltrados.length === 0 ? (
               <div className="text-center py-5">
                 <i className="bi bi-search fs-1 text-secondary opacity-50 d-block mb-3"></i>
-                <h3 className="h6 fw-semibold text-secondary mb-1">Nenhum resultado para "{searchTerm}"</h3>
+                <h3 className="h6 fw-semibold text-secondary mb-1">Nenhum resultado para &quot;{searchTerm}&quot;</h3>
                 <p className="text-muted small mb-3">Tente buscar por outro nome, ID, modelo ou dataset.</p>
                 <button
                   type="button"

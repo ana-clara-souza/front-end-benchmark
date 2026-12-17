@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '../../../components/Navbar';
+import { API_URL, cabecalhosAuth } from '../../../lib/api';
 import { useAnalyticsPayloadContext } from '../../../lib/dashboardData/AnalyticsPayloadContext';
 import { normalizeNodeResponseIntoMessages } from '../../../lib/dashboardData/normalizeNodeResponse';
 
@@ -62,29 +63,26 @@ export default function FiltrosPage() {
     chart_f1_heatmap: 'Heatmap F1 por Classe',
   };
 
-  // Carrega a lista real de experimentos da API usando cookies HttpOnly
+  // Carrega a lista real de experimentos da API com o token de acesso
   const fetchMyExperiments = async () => {
     setLoadingExperiments(true);
     try {
-      const response = await fetch('https://api-ic-mutt.onrender.com/api/experimentos/info', {
+      const response = await fetch(`${API_URL}/api/experimentos/info`, {
         method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Envia automaticamente o cookie HttpOnly
+        headers: cabecalhosAuth(),
       });
 
       if (!response.ok) {
         if (response.status === 401) {
-          router.push('/');
+          router.push('/login');
           return;
         }
         throw new Error('Erro ao buscar lista de experimentos.');
       }
 
       const data = await response.json();
-      console.log('📦 Retorno bruto da API (/experimentos/info em Filtros):', data);
 
       const list: ExperimentInfo[] = Array.isArray(data) ? data : data.experimentos || [];
-      console.log('📋 Lista de experimentos processada em Filtros:', list);
 
       setMyExperiments(list);
 
@@ -211,19 +209,13 @@ export default function FiltrosPage() {
         },
         scriptFilters: {
           _id: selectedExperiments,
-          ...(selectedDevice ? { device: selectedDevice } : {}),
         },
       };
 
-      console.log('>>> [1] Payload enviado para /api/charts:', JSON.stringify(payload, null, 2));
-
-      // Requisição para o Backend com Cookie HttpOnly
-      const response = await fetch('https://api-ic-mutt.onrender.com/api/charts', {
+      // Requisição para o Backend com o token de acesso
+      const response = await fetch(`${API_URL}/api/charts`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include', // Envia o cookie de autenticação
+        headers: cabecalhosAuth(),
         body: JSON.stringify(payload),
       });
 
@@ -235,7 +227,6 @@ export default function FiltrosPage() {
       }
 
       const data = await response.json();
-      console.log('>>> [2] Resposta Bruta da API:', data);
 
       if (data && data.success === false) {
         let msg = data.message || 'Erro do servidor ao gerar os gráficos.';
@@ -248,7 +239,6 @@ export default function FiltrosPage() {
 
       // Normalização unificada
       const messages = normalizeNodeResponseIntoMessages(data);
-      console.log('>>> [3] Mensagens Normalizadas para o Contexto:', messages);
 
       if (!messages || messages.length === 0) {
         throw new Error('Nenhum dado válido foi retornado para os experimentos selecionados.');
