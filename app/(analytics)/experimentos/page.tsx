@@ -43,49 +43,38 @@ export default function ExperimentosPage() {
       return;
     }
 
-    const requestOptions: RequestInit = {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    };
-
     try {
-      const [resAtivos, resArquivados] = await Promise.all([
-        fetch('https://api-ic-mutt.onrender.com/api/experimentos/info', requestOptions),
-        fetch('https://api-ic-mutt.onrender.com/api/experimentos/arquivados', requestOptions),
-      ]);
+      const options = { headers: { Authorization: `Bearer ${token}` } };
+      const readList = async (response: Response): Promise<Experiment[] | null> => {
+        if (response.status === 401) return null;
+        const data = await response.json();
+        if (response.status === 404 && data?.message === 'Nenhum experimento encontrado.') return [];
+        const list = Array.isArray(data) ? data : data?.experimentos;
+        if (!response.ok || !Array.isArray(list)) throw new Error('Resposta inválida ao consultar experimentos.');
+        return list;
+      };
 
-      if (resAtivos.status === 401 || resArquivados.status === 401) {
+      const results = await Promise.allSettled([
+        fetch('/api/experimentos/info', options).then(readList),
+        fetch('/api/experimentos/arquivados', options).then(readList),
+      ]);
+      if (results.some(result => result.status === 'fulfilled' && result.value === null)) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         router.push('/');
         return;
       }
 
-      if (!resAtivos.ok || !resArquivados.ok) {
-        throw new Error('Falha ao carregar a lista de experimentos.');
-      }
-
-      const dataAtivos = await resAtivos.json();
-      const dataArquivados = await resArquivados.json();
-
-      console.log('📦 Retorno bruto da API (/experimentos/info):', dataAtivos);
-      console.log('📦 Retorno bruto da API (/experimentos/arquivados):', dataArquivados);
-
-      const listaAtivosFormatada = Array.isArray(dataAtivos) ? dataAtivos : dataAtivos.experimentos || [];
-      const listaArquivadosFormatada = Array.isArray(dataArquivados) ? dataArquivados : dataArquivados.experimentos || [];
-
-      console.log('📋 Lista de experimentos ATIVOS processada:', listaAtivosFormatada);
-      console.log('📋 Lista de experimentos ARQUIVADOS processada:', listaArquivadosFormatada);
-
-      setExperimentosAtivos(listaAtivosFormatada);
-      setExperimentosArquivados(listaArquivadosFormatada);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao buscar experimentos.';
-      console.error('❌ Erro ao buscar experimentos:', err);
-      setError(msg);
+      const failed: string[] = [];
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          failed.push(index === 0 ? 'ativos' : 'arquivados');
+          return;
+        }
+        const update = index === 0 ? setExperimentosAtivos : setExperimentosArquivados;
+        update(result.value ?? []);
+      });
+      if (failed.length) setError(`Falha ao carregar experimentos ${failed.join(' e ')}.`);
     } finally {
       setLoading(false);
     }
@@ -145,7 +134,7 @@ export default function ExperimentosPage() {
         return;
       }
 
-      const response = await fetch('https://api-ic-mutt.onrender.com/api/experimentos/chaves', {
+      const response = await fetch('/api/experimentos/chaves', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

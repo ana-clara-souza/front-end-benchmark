@@ -46,7 +46,7 @@ export default function Cadastro() {
     }
 
     try {
-      const response = await fetch('https://api-ic-mutt.onrender.com/api/users', {
+      const response = await fetch('/api/users', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -161,15 +161,6 @@ exports.getExperimentoInfo = async ({ user }) => {
       })
       .toArray();
 
-    if (experimentos.length === 0) {
-      return {
-        status: 404,
-        body: {
-          message: "Nenhum experimento encontrado.",
-        },
-      };
-    }
-
     return {
       status: 200,
       body: experimentos.map((exp) => ({

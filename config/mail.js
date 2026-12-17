@@ -8,13 +8,15 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-transporter.verify((error) => {
-  if (error) {
-    console.error("Erro ao conectar ao servidor de e-mail:");
-    console.error(error);
-  } else {
-    console.log("Servidor de e-mail conectado com sucesso.");
-  }
-});
+if (process.env.ENABLE_EMAIL === "true") {
+  transporter.verify((error) => {
+    if (error) {
+      console.error("Erro ao conectar ao servidor de e-mail:");
+      console.error(error);
+    } else {
+      console.log("Servidor de e-mail conectado com sucesso.");
+    }
+  });
+}
 
 module.exports = transporter;

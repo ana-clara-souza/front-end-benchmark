@@ -16,6 +16,27 @@ const corsHeaders = {
 export function proxy(request) {
   const origin = request.headers.get("origin");
   const isAllowedOrigin = origin && allowedOrigins.includes(origin);
+  const isUpload = /^\/api\/experimentos\/[^/]+\/(aiMetrics|performance)\/?$/.test(
+    request.nextUrl.pathname,
+  );
+
+  // Clientes externos enviam o token Bearer explicitamente, sem cookies.
+  if (isUpload && origin && !isAllowedOrigin) {
+    const preflight = request.method === "OPTIONS";
+    const method = preflight
+      ? request.headers.get("access-control-request-method")
+      : request.method;
+    if (method === "PATCH") {
+      const response = preflight
+        ? new NextResponse(null, { status: 204 })
+        : NextResponse.next();
+      response.headers.set("Access-Control-Allow-Origin", "*");
+      response.headers.set("Access-Control-Allow-Methods", "PATCH");
+      response.headers.set("Access-Control-Allow-Headers", corsHeaders["Access-Control-Allow-Headers"]);
+      response.headers.set("Vary", "Origin, Access-Control-Request-Method");
+      return response;
+    }
+  }
 
   if (request.method === "OPTIONS") {
     if (!isAllowedOrigin) {

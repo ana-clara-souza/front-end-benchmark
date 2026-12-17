@@ -1,0 +1,15 @@
+.git
+.aws
+.agents
+.codex
+**/.env*
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/*.rar
+**/*.pem
+**/*.key
+**/*.log
+coverage
+lib/analytics-engine/golden
+lib/analytics-engine/__tests__

@@ -15,6 +15,9 @@ async function arquivarExperimentosSemExecucoes() {
       .updateMany(
         {
           arquivado: { $ne: true },
+          "execucoesScript.0": { $exists: false },
+          "execucoesMobile.0": { $exists: false },
+          "execucoes.0": { $exists: false },
           $or: [
             { ultimaExecucaoEm: { $lte: limite } },
             {

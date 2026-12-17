@@ -72,30 +72,22 @@ export default function FiltrosPage() {
         return;
       }
 
-      const response = await fetch('http://localhost:3000/api/experimentos/info', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+      const response = await fetch('/api/experimentos/info', {
+        headers: { Authorization: `Bearer ${token}` },
       });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          router.push('/');
-          return;
-        }
-        throw new Error('Erro ao buscar lista de experimentos.');
+      if (response.status === 401) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        router.push('/');
+        return;
       }
 
       const data = await response.json();
-      console.log('📦 Retorno bruto da API (/experimentos/info em Filtros):', data);
-
-      const list: ExperimentInfo[] = Array.isArray(data) ? data : data.experimentos || [];
-      console.log('📋 Lista de experimentos processada em Filtros:', list);
-
+      const empty = response.status === 404 && data?.message === 'Nenhum experimento encontrado.';
+      const list: ExperimentInfo[] = empty ? [] : Array.isArray(data) ? data : data?.experimentos;
+      if ((!response.ok && !empty) || !Array.isArray(list)) {
+        throw new Error('Resposta inválida ao consultar experimentos.');
+      }
       setMyExperiments(list);
 
       // Extrai dinamicamente a lista de Devices reais únicos
@@ -108,6 +100,7 @@ export default function FiltrosPage() {
       );
       setAvailableDevices(devices);
     } catch (e) {
+      setError('Não foi possível carregar os experimentos.');
       console.error('❌ Erro ao carregar experimentos:', e);
     } finally {
       setLoadingExperiments(false);
@@ -234,7 +227,7 @@ export default function FiltrosPage() {
       console.log('>>> [1] Payload enviado para /api/charts:', JSON.stringify(payload, null, 2));
 
       // Requisição autenticada com o token recebido no login.
-      const response = await fetch('https://api-ic-mutt.onrender.com/api/charts', {
+      const response = await fetch('/api/charts', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

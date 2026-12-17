@@ -8,6 +8,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "restaurar:experimentos": "node scripts/restaurarExperimentos.js",
     "lint": "eslint"
   },
   "dependencies": {

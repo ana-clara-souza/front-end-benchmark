@@ -63,9 +63,8 @@ export default function RecuperarSenha() {
     const cleanEmail = email.trim();
 
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api-ic-mutt.onrender.com';
 
-      const response = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+      const response = await fetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -102,9 +101,8 @@ export default function RecuperarSenha() {
     }
 
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api-ic-mutt.onrender.com';
 
-      const response = await fetch(`${baseUrl}/api/auth/verify-code`, {
+      const response = await fetch('/api/auth/verify-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -142,9 +140,8 @@ export default function RecuperarSenha() {
     const codeString = code.join('');
 
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api-ic-mutt.onrender.com';
 
-      const response = await fetch(`${baseUrl}/api/auth/reset-password`, {
+      const response = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
