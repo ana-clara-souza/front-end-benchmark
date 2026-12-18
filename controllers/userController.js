@@ -12,11 +12,24 @@ exports.createUser = async ({ body }) => {
         body: { message: "Este e-mail já está cadastrado." },
       };
 
-    await User.create({
+    const user = await User.create({
       ...body,
       senha: await authService.hashPassword(body.senha),
       emailVerificado: false,
+      emailVerificationToken: null,
+      emailVerificationExpires: null,
     });
+    if (process.env.ENABLE_EMAIL === "true") {
+      try {
+        await require("../services/emailService").issueVerificationEmail(user);
+      } catch (error) {
+        console.error("Falha no envio da confirmação:", error.code || error.name);
+        return {
+          status: 502,
+          body: { message: "Conta criada, mas o envio falhou. Tente entrar para solicitar outro link." },
+        };
+      }
+    }
     return {
       status: 201,
       body: {

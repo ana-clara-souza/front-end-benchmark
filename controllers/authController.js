@@ -92,6 +92,7 @@ exports.verifyEmail = async ({ query }) => {
       return {
         status: 400,
         body: {
+          code: "EXPIRED",
           message: "O link expirou. Solicite um novo e-mail de confirmação.",
         },
       };
@@ -163,19 +164,10 @@ exports.resendVerificationEmail = async ({ body }) => {
       };
     }
 
-    const verificationToken = authService.generateRandomToken();
-
-    user.emailVerificationToken = verificationToken;
-    user.emailVerificationExpires = authService.generateTokenExpiration();
-
-    await user.save();
-
-    if (EMAIL_ENABLED) {
-      await emailService.sendVerificationEmail(
-        user.emailInstitucional,
-        verificationToken,
-      );
+    if (!EMAIL_ENABLED) {
+      return { status: 503, body: { message: "Envio de e-mail desativado." } };
     }
+    await emailService.issueVerificationEmail(user);
 
     return {
       status: 200,

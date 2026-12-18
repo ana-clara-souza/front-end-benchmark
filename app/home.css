@@ -1,0 +1,263 @@
+.home {
+  --azul: #2f62ff;
+  --marinho: #0f2661;
+  --tinta: #14224a;
+  --cinza: #55607d;
+  --margem: clamp(20px, 6vw, 96px);
+  background: #ffffff;
+  color: var(--tinta);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+
+.home h1,
+.home h2 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.home h2 {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.1;
+}
+
+.home a {
+  text-decoration: none;
+}
+
+.home a:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 3px;
+}
+
+.home-topo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px var(--margem);
+}
+
+.home-marca {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--marinho);
+}
+
+.home-topo-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-weight: 600;
+}
+
+.home-ancora {
+  color: var(--cinza);
+}
+
+.home-ancora:hover {
+  color: var(--azul);
+}
+
+.home-entrar {
+  padding: 10px 0;
+  color: var(--azul);
+}
+
+.home-abertura {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(680px, calc(100vh - 80px));
+  padding: 40px var(--margem) 96px;
+}
+
+.home-abertura-texto {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+}
+
+.home h1 {
+  margin: 0 0 24px;
+  font-size: clamp(38px, 5vw, 68px);
+  line-height: 1.02;
+  color: var(--marinho);
+}
+
+.home-abertura-texto p {
+  max-width: 50ch;
+  margin: 0 0 32px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--cinza);
+}
+
+.home-ilustracao {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(54vw, 860px);
+  height: auto;
+  transform: scaleX(-1);
+}
+
+.home-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid var(--azul);
+  border-radius: 10px;
+  background: var(--azul);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.home-botao:hover {
+  border-color: var(--marinho);
+  background: var(--marinho);
+}
+
+.home-botao-claro {
+  background: #ffffff;
+  color: var(--azul);
+}
+
+.home-botao-claro:hover {
+  color: #ffffff;
+}
+
+.home-respostas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 48px;
+  padding: clamp(64px, 8vw, 112px) var(--margem);
+  background: var(--marinho);
+  color: #ffffff;
+}
+
+.home-respostas dl {
+  margin: 0;
+}
+
+.home-respostas dl > div {
+  padding: 24px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.home-respostas dl > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.home-respostas dt {
+  margin-bottom: 6px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.home-respostas dd {
+  margin: 0;
+  line-height: 1.6;
+  color: #c3cdeb;
+}
+
+.home-passos {
+  padding: clamp(64px, 8vw, 112px) var(--margem);
+}
+
+.home-passos ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin: 48px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.home-passos li {
+  counter-increment: passo;
+}
+
+.home-passos li::before {
+  content: counter(passo);
+  display: block;
+  margin-bottom: 12px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--azul);
+}
+
+.home-passos h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.home-passos p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--cinza);
+}
+
+.home-rodape {
+  padding: 24px var(--margem);
+  border-top: 1px solid #dfe4f1;
+  font-size: 14px;
+  color: var(--cinza);
+}
+
+@media (max-width: 899px) {
+  .home-ancora {
+    display: none;
+  }
+
+  .home-abertura {
+    display: block;
+    min-height: 0;
+    padding: 24px 0 0;
+  }
+
+  .home-abertura-texto {
+    padding: 0 var(--margem);
+  }
+
+  .home-ilustracao {
+    position: static;
+    display: block;
+    width: min(100%, 560px);
+    margin: 24px 0 0 auto;
+  }
+
+  .home-respostas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .home-passos ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .home-passos ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

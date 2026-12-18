@@ -1,5 +1,6 @@
 'use client';
 
+import { cabecalhosAuth, encerrarSessao } from '../../../lib/api';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '../../../components/Navbar';
@@ -39,12 +40,12 @@ export default function ExperimentosPage() {
     const token = localStorage.getItem('token');
     if (!token) {
       setLoading(false);
-      router.push('/');
+      router.push('/login');
       return;
     }
 
     try {
-      const options = { headers: { Authorization: `Bearer ${token}` } };
+      const options = { headers: cabecalhosAuth() };
       const readList = async (response: Response): Promise<Experiment[] | null> => {
         if (response.status === 401) return null;
         const data = await response.json();
@@ -59,9 +60,8 @@ export default function ExperimentosPage() {
         fetch('/api/experimentos/arquivados', options).then(readList),
       ]);
       if (results.some(result => result.status === 'fulfilled' && result.value === null)) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        router.push('/');
+        encerrarSessao();
+        router.push('/login');
         return;
       }
 
@@ -130,23 +130,19 @@ export default function ExperimentosPage() {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        router.push('/');
+        router.push('/login');
         return;
       }
 
       const response = await fetch('/api/experimentos/chaves', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        headers: cabecalhosAuth(),
         body: JSON.stringify({ nome }),
       });
 
       if (response.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        router.push('/');
+        encerrarSessao();
+        router.push('/login');
         return;
       }
 
@@ -155,7 +151,6 @@ export default function ExperimentosPage() {
       }
 
       const data: { message: string; id: string; createdAt: string } = await response.json();
-      console.log('🔑 Resposta da criação de novo experimento:', data);
 
       setSuccessMessage(data.message || 'Experimento criado com sucesso!');
       setNewKey(data.id);
@@ -327,7 +322,7 @@ export default function ExperimentosPage() {
             ) : experimentosFiltrados.length === 0 ? (
               <div className="text-center py-5">
                 <i className="bi bi-search fs-1 text-secondary opacity-50 d-block mb-3"></i>
-                <h3 className="h6 fw-semibold text-secondary mb-1">Nenhum resultado para "{searchTerm}"</h3>
+                <h3 className="h6 fw-semibold text-secondary mb-1">Nenhum resultado para &quot;{searchTerm}&quot;</h3>
                 <p className="text-muted small mb-3">Tente buscar por outro nome, ID, modelo ou dataset.</p>
                 <button
                   type="button"

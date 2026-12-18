@@ -1,156 +1,92 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import { assinarSessao, temToken } from '../lib/api';
+import ilustracao from '../public/imagem2.png';
+import './home.css';
 
-export default function Login() {
-  const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [showSenha, setShowSenha] = useState(false);
+const PERGUNTAS = [
+  ['Qual modelo ocupa menos memória?', 'Pico de memória durante a execução, por modelo e dataset.'],
+  ['Qual responde mais rápido?', 'Tempo de inferência e número de inferências por segundo em cada aparelho.'],
+  ['Quanto ele acerta?', 'Acurácia, precisão, recall e F1 de cada experimento.'],
+  ['Em quais classes ele erra mais?', 'Mapa de F1 por classe, para achar os pontos fracos.'],
+  ['Vale perder acurácia para ganhar velocidade?', 'Gráfico de Pareto, que cruza acurácia e tempo de inferência.'],
+];
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+const PASSOS = [
+  ['Crie um experimento', 'O sistema gera uma chave que identifica o seu teste.'],
+  ['Envie os resultados', 'O aplicativo no celular e os seus scripts enviam as medições usando essa chave.'],
+  ['Escolha o que comparar', 'Selecione experimentos, dispositivo e os gráficos que quer ver.'],
+  ['Analise e baixe', 'Veja os gráficos lado a lado e exporte imagens ou os dados brutos.'],
+];
 
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          emailInstitucional: email,
-          senha: senha,
-        }),
-      });
+export default function Home() {
+  const logado = useSyncExternalStore(assinarSessao, temToken, () => false);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Erro ao realizar login.');
-      }
-
-      if (!data.token) {
-        throw new Error('Token de autenticação não retornado pelo servidor.');
-      }
-
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-
-      router.push('/filtros');
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao conectar com o servidor.';
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const acoes = logado ? (
+    <Link href="/experimentos" className="home-botao">Abrir meus experimentos</Link>
+  ) : (
+    <>
+      <Link href="/cadastro" className="home-botao">Criar conta</Link>
+      <Link href="/login" className="home-botao home-botao-claro">Entrar</Link>
+    </>
+  );
 
   return (
-    <div className="min-vh-100 d-flex align-items-center justify-content-center bg-light px-3 py-5">
-      <div className="card border-0 shadow-sm rounded-4 p-4 p-sm-5" style={{ maxWidth: '420px', width: '100%' }}>
-        
-        {/* CABEÇALHO */}
-        <div className="text-center mb-4">
-          <h2 className="fw-bold text-dark fs-4 mb-1">Benchmark Web</h2>
-          <h3 className="fs-6 fw-bold text-secondary mb-1">Acesse sua conta</h3>
-          <p className="text-muted small mb-0">Entre com suas credenciais para continuar</p>
-        </div>
+    <div className="home">
+      <header className="home-topo">
+        <Link href="/" className="home-marca">Benchmark Web</Link>
+        <nav className="home-topo-links" aria-label="Navegação da página inicial">
+          <a href="#respostas" className="home-ancora">O que você descobre</a>
+          <a href="#como-funciona" className="home-ancora">Como funciona</a>
+          <Link href={logado ? '/experimentos' : '/login'} className="home-entrar">
+            {logado ? 'Meus experimentos' : 'Entrar'}
+          </Link>
+        </nav>
+      </header>
 
-        {/* FORMULÁRIO */}
-        <form onSubmit={handleSubmit}>
-          {/* EMAIL */}
-          <div className="mb-3">
-            <label className="form-label fw-semibold small text-dark">Email Corporativo</label>
-            <input
-              type="email"
-              className="form-control"
-              placeholder="seuemail@institucional.br"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+      <main>
+        <section className="home-abertura">
+          <div className="home-abertura-texto">
+            <h1>Descubra qual modelo de visão roda melhor no celular</h1>
+            <p>
+              O Benchmark Web reúne os testes dos seus modelos de visão computacional em dispositivos móveis e
+              compara memória, velocidade e acerto em um só lugar.
+            </p>
+            <div className="home-acoes">{acoes}</div>
           </div>
+          <Image src={ilustracao} alt="" className="home-ilustracao" priority sizes="(max-width: 899px) 100vw, 55vw" />
+        </section>
 
-          {/* SENHA */}
-          <div className="mb-3">
-            <div className="d-flex align-items-center justify-content-between mb-1">
-              <label className="form-label fw-semibold small text-dark mb-0">
-                Senha
-              </label>
+        <section id="respostas" className="home-respostas">
+          <h2>O que você descobre</h2>
+          <dl>
+            {PERGUNTAS.map(([pergunta, resposta]) => (
+              <div key={pergunta}>
+                <dt>{pergunta}</dt>
+                <dd>{resposta}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-              <Link
-                href="/recuperar-senha"
-                className="text-decoration-none small text-primary fw-semibold"
-              >
-                Esqueceu a senha?
-              </Link>
-            </div>
+        <section id="como-funciona" className="home-passos">
+          <h2>Como funciona</h2>
+          <ol>
+            {PASSOS.map(([titulo, descricao]) => (
+              <li key={titulo}>
+                <h3>{titulo}</h3>
+                <p>{descricao}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="home-acoes">{acoes}</div>
+        </section>
+      </main>
 
-            <div className="input-group">
-              <input
-                type={showSenha ? "text" : "password"}
-                className="form-control"
-                placeholder="Sua senha"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                required
-              />
-
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                onClick={() => setShowSenha(!showSenha)}
-              >
-                <i className={`bi ${showSenha ? "bi-eye-slash" : "bi-eye"}`}></i>
-              </button>
-            </div>
-          </div>
-
-          {/* ERRO */}
-          {error && (
-            <div className="alert alert-danger py-2 px-3 small mb-3 rounded-3" role="alert" style={{ fontSize: '13px' }}>
-              ⚠ {error}
-            </div>
-          )}
-
-          {/* BOTÃO */}
-          <button
-            type="submit"
-            className="btn btn-primary w-100 fw-semibold py-2 mt-2"
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                Entrando...
-              </>
-            ) : (
-              'Entrar'
-            )}
-          </button>
-
-          {/* DIVISOR E CADASTRO */}
-          <div className="text-center my-3 text-muted small position-relative">
-            <hr className="my-3" />
-            <span className="position-absolute top-50 start-50 translate-middle bg-white px-2 text-secondary">
-              ou
-            </span>
-          </div>
-
-          <p className="text-center small text-muted mb-0">
-            Não tem uma conta?{' '}
-            <Link href="/cadastro" className="text-decoration-none fw-semibold text-primary">
-              Crie uma agora
-            </Link>
-          </p>
-        </form>
-      </div>
+      <footer className="home-rodape">Benchmark Web: comparação de modelos de visão computacional em dispositivos móveis.</footer>
     </div>
   );
 }

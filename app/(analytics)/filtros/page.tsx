@@ -1,5 +1,6 @@
 'use client';
 
+import { cabecalhosAuth, encerrarSessao } from '../../../lib/api';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
@@ -68,17 +69,16 @@ export default function FiltrosPage() {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        router.push('/');
+        router.push('/login');
         return;
       }
 
       const response = await fetch('/api/experimentos/info', {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: cabecalhosAuth(),
       });
       if (response.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        router.push('/');
+        encerrarSessao();
+        router.push('/login');
         return;
       }
 
@@ -207,7 +207,7 @@ export default function FiltrosPage() {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        router.push('/');
+        router.push('/login');
         return;
       }
 
@@ -220,34 +220,27 @@ export default function FiltrosPage() {
         },
         scriptFilters: {
           _id: selectedExperiments,
-          ...(selectedDevice ? { device: selectedDevice } : {}),
         },
       };
 
-      console.log('>>> [1] Payload enviado para /api/charts:', JSON.stringify(payload, null, 2));
 
       // Requisição autenticada com o token recebido no login.
       const response = await fetch('/api/charts', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        headers: cabecalhosAuth(),
         body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
         if (response.status === 401) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          router.push('/');
+          encerrarSessao();
+          router.push('/login');
           throw new Error('Sessão expirada ou não autorizada. Por favor, faça login novamente.');
         }
         throw new Error(`Erro HTTP ${response.status} ao carregar gráficos do servidor.`);
       }
 
       const data = await response.json();
-      console.log('>>> [2] Resposta Bruta da API:', data);
 
       if (data && data.success === false) {
         let msg = data.message || 'Erro do servidor ao gerar os gráficos.';
@@ -260,7 +253,6 @@ export default function FiltrosPage() {
 
       // Normalização unificada
       const messages = normalizeNodeResponseIntoMessages(data);
-      console.log('>>> [3] Mensagens Normalizadas para o Contexto:', messages);
 
       if (!messages || messages.length === 0) {
         throw new Error('Nenhum dado válido foi retornado para os experimentos selecionados.');
@@ -369,7 +361,7 @@ export default function FiltrosPage() {
             ) : filteredExperiments.length === 0 ? (
               <div className="text-center py-5">
                 <i className="bi bi-search fs-1 text-secondary opacity-50 d-block mb-3"></i>
-                <h3 className="h6 fw-semibold text-secondary mb-1">Nenhum resultado para "{searchTerm}"</h3>
+                <h3 className="h6 fw-semibold text-secondary mb-1">Nenhum resultado para &quot;{searchTerm}&quot;</h3>
                 <p className="text-muted small mb-3">Tente buscar por outro nome, ID, modelo, dataset ou dispositivo.</p>
                 <button
                   type="button"

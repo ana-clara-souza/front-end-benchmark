@@ -4,7 +4,7 @@ const transporter = require("../config/mail");
 
 async function sendVerificationEmail(email, token) {
   const verificationLink =
-    `${process.env.API_URL}/api/auth/verify-email?token=${token}`;
+    `${(process.env.FRONTEND_URL || process.env.API_URL).replace(/\/$/, "")}/confirmar-email#token=${encodeURIComponent(token)}`;
 
   const templatePath = path.join(
     process.cwd(),
@@ -44,7 +44,27 @@ async function sendPasswordResetEmail(email, code) {
   });
 }
 
+async function issueVerificationEmail(user) {
+  const authService = require("./authService");
+  const token = authService.generateRandomToken();
+  user.emailVerificationToken = token;
+  user.emailVerificationExpires = authService.generateTokenExpiration();
+  await user.save();
+
+  try {
+    await sendVerificationEmail(user.emailInstitucional, token);
+  } catch (error) {
+    // Libera uma nova tentativa sem invalidar um link mais recente.
+    await user.constructor.updateOne(
+      { _id: user._id, emailVerificationToken: token },
+      { $unset: { emailVerificationToken: 1, emailVerificationExpires: 1 } },
+    );
+    throw error;
+  }
+}
+
 module.exports = {
+  issueVerificationEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,
 };

@@ -19,24 +19,50 @@ import { useRouter } from 'next/navigation';
 import "./dashboard/dashboard.css";
 import "../../lib/analytics-engine/components/analyticsDashboard.css";
 
+import { verificarSessao } from "../../lib/api";
 import { AnalyticsPayloadProvider } from "../../lib/dashboardData/AnalyticsPayloadContext";
 
 export default function AnalyticsLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [falhaConexao, setFalhaConexao] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
-    //Busca a presença do token de autenticação no localStorage
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    let ativo = true;
 
-    if (!token) {
-      // Caso não esteja logado, redireciona para a página de login
-      router.replace('/');
-    } else {
-      //Libera a exibição das rotas analíticas protegidas
-      setIsAuthenticated(true);
-    }
-  }, [router]);
+    verificarSessao().then((estado) => {
+      if (!ativo) return;
+      if (estado === 'ativa') setIsAuthenticated(true);
+      else if (estado === 'sem-sessao') router.replace('/login');
+      else setFalhaConexao(true);
+    });
+
+    return () => {
+      ativo = false;
+    };
+  }, [router, tentativa]);
+
+  if (falhaConexao) {
+    return (
+      <div className="min-vh-100 d-flex align-items-center justify-content-center bg-body-tertiary px-3">
+        <div className="text-center" role="alert">
+          <p className="fw-semibold mb-1">Não foi possível conectar ao servidor.</p>
+          <p className="text-secondary small mb-3">Ele pode estar iniciando. Aguarde alguns segundos e tente de novo.</p>
+          <button
+            type="button"
+            className="btn btn-primary fw-semibold"
+            onClick={() => {
+              setFalhaConexao(false);
+              setTentativa((t) => t + 1);
+            }}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Evita  vazamento temporário de conteúdo privado
   if (!isAuthenticated) {
